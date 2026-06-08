@@ -1,14 +1,110 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello World</title>
-  <link href='/style.css' rel='stylesheet'>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Simulador - Sistema de Suporte à Manutenção</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {}
+  }
+  </script>
 </head>
 <body>
-  <h1>Hello, world!</h1>
-  <button onclick="console.log('hello');">Press me</button>
-  <script defer type="text/javascript" src="/main.js"></script>
+  <main id="app">
+    <header>
+      <div id="title">Simulador: Localização de Falhas em Edifícios</div>
+      <div id="question">Como localizar rapidamente uma falha em um edifício com dezenas de quadros e centenas de circuitos?</div>
+    </header>
+
+    <section id="sim">
+      <div id="left">
+        <div class="panel-controls">
+          <button id="spawnFault" class="btn">Gerar Falha Aleatória</button>
+          <button id="spawnSpecific" class="btn">Gerar Falha (Emergência)</button>
+          <button id="reset" class="btn secondary">Resetar</button>
+        </div>
+
+        <div id="building" aria-hidden="false"></div>
+
+        <div id="legend">
+          <div><span class="dot normal"></span> Circuito ok</div>
+          <div><span class="dot fault"></span> Circuito em falha</div>
+          <div><span class="dot located"></span> Falha localizada (Sistema)</div>
+        </div>
+
+        <!-- Status card for simulation times (added to avoid null references from app.js) -->
+        <div class="card small" id="simStatus" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Tempo - Convencional</strong>
+            <div id="convTime">Tempo estimado: -- s</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Tempo - Otimizado</strong>
+            <div id="optTime">Tempo estimado: -- s</div>
+          </div>
+        </div>
+
+        <div class="notes">
+          <strong>Detalhes do sistema</strong>
+          <ul>
+            <li>Protocolos testados: RF 2.4GHz (LoRa style), SMS fallback</li>
+            <li>Gateway: STM32H750 → Ethernet / MQTT</li>
+            <li>Monitor por quadro: STM32F103 + sensor de corrente</li>
+            <li>Foco: retrofit com baixo custo e alto alcance</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="right">
+        <!-- Compact control panel that opens modals to keep UI clean -->
+        <div class="card">
+          <h3>Painel</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <button id="openScenario" class="btn" style="min-height:40px;padding:8px">Cenário Atual</button>
+            <button id="openMotivation" class="btn" style="min-height:40px;padding:8px">Motivação</button>
+            <button id="openObjectives" class="btn" style="min-height:40px;padding:8px">Objetivos</button>
+            <button id="openArch" class="btn" style="min-height:40px;padding:8px">Arquitetura</button>
+            <button id="openMedia" class="btn" style="min-height:40px;padding:8px">Fotos & Vídeo</button>
+            <button id="openGuide" class="btn secondary" style="min-height:40px;padding:8px">Guia Rápido</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Comparação MTTR</h3>
+          <canvas id="chart" width="300" height="140"></canvas>
+          <div id="costs">
+            <div>Projeto: R$ 1.898</div>
+            <div>Fabricante A: R$ 16.300</div>
+            <div>Fabricante B: R$ 15.000</div>
+          </div>
+        </div>
+
+        <!-- Hidden modals -->
+        <div id="modalOverlay" class="modal-overlay" aria-hidden="true">
+          <div class="modal" role="dialog" aria-modal="true">
+            <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+            <div id="modalContent"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Objetivo: reduzir MTTR, eliminar busca manual e reduzir custo de implementação.</div>
+
+      <!-- Moved metadata here to declutter header -->
+      <div id="footer-meta" style="font-size:13px;color:var(--muted);margin-top:8px;">
+        <div><strong>TCC:</strong> Sistema de Suporte à Manutenção — Monitoramento e Localização de Falhas</div>
+        <div><strong>Orientador:</strong> CARLOS TADEU LAUAND</div>
+        <div><strong>Integrantes:</strong> Abelardo Andrade Silva, Danyllo Edson Gonçalves Santos, Guilherme Santos Vieira, João Pedro Silva de Oliveira, Weverton Ribeiro da Silva</div>
+      </div>
+
+      <div class="credits" style="margin-top:8px">© 2026 — Abelardo Andrade Silva, Danyllo Edson Gonçalves Santos, Guilherme Santos Vieira, João Pedro Silva de Oliveira, Weverton Ribeiro da Silva</div>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
